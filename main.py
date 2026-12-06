@@ -12,6 +12,10 @@ Python 3.13, standard library only.
 
 from pathlib import Path
 
+# ---------------------------------------------------------------------------
+# Entry text (verbatim -- do not alter a single character)
+# ---------------------------------------------------------------------------
+
 ENTRY = (
     "The tab said localhost \u2014 I read it twice! "
     "Turns out I named the prod connection localhost in 2023 "
@@ -21,10 +25,34 @@ ENTRY = (
 OUTPUT = Path("/output/entry.txt")
 
 
-def build_entry() -> str:
-    """Return the excuse line exactly as it goes to the judge."""
-    return ENTRY
+# ---------------------------------------------------------------------------
+# Validation logic
+# ---------------------------------------------------------------------------
 
+def validate_entry(text: str) -> str:
+    """Check *text* is one non-empty spoken line and return it unchanged.
+
+    The entry must be a single line with no leading or trailing
+    whitespace. Any violation raises ValueError before anything is
+    written, so a bad entry can never reach the judge.
+    """
+    if not text:
+        raise ValueError("entry must not be empty")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if text != text.strip():
+        raise ValueError("entry must not have leading or trailing whitespace")
+    return text
+
+
+def write_entry(text: str) -> None:
+    """Validate *text*, then write it to /output/entry.txt and stdout."""
+    emit(validate_entry(text))
+
+
+# ---------------------------------------------------------------------------
+# Output logic
+# ---------------------------------------------------------------------------
 
 def emit(text: str) -> None:
     """Write *text* to /output/entry.txt and print it to stdout."""
@@ -33,8 +61,12 @@ def emit(text: str) -> None:
     print(text)
 
 
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+
 def main() -> None:
-    emit(build_entry())
+    write_entry(ENTRY)
 
 
 if __name__ == "__main__":
